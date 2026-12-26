@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="bar">
+  <a class="brand" href="/review">Palmline <span>lead desk</span></a>
+  <nav aria-label="Main">
+    <a href="/review" {% if page == "queue" %}aria-current="page"{% endif %}>Leads</a>
+    <a href="/outbox" {% if page == "outbox" %}aria-current="page"{% endif %}>Outbox</a>
+    <a href="/">Public form</a>
+  </nav>
+  <span class="mode">{% if settings.mode == "ai" %}AI mode: {{ settings.anthropic_model }}{% else %}Demo mode: rules, no AI{% endif %}</span>
+</header>
+{% if not settings.review_password %}
+<p class="notice">No review password is set. Fine on your own machine; set REVIEW_PASSWORD before sharing this address.</p>
+{% endif %}
+<main class="wide">{% block main %}{% endblock %}</main>
+{% endblock %}

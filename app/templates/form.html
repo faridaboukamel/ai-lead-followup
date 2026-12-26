@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% set t = {
+  "en": {"title": "Tell us what you need", "intro": "Websites and automation for small teams. A person reads every enquiry before we reply.",
+         "name": "Name", "email": "Email", "phone": "Phone (optional)", "company": "Company (optional)",
+         "message": "What would you like to build or fix?", "hint": "A budget and a date help us answer faster.",
+         "send": "Send enquiry", "thanks": "Thank you, we have your enquiry",
+         "next": "Someone will read it and reply by email.", "another": "Send another",
+         "invalid": "Please check this field.", "switch": "العربية", "demo": "Demo site. Palmline Studio is fictional and no email is sent."},
+  "ar": {"title": "أخبرنا بما تحتاجه", "intro": "مواقع إلكترونية وأتمتة للفرق الصغيرة. يقرأ شخص من فريقنا كل طلب قبل الرد.",
+         "name": "الاسم", "email": "البريد الإلكتروني", "phone": "الهاتف (اختياري)", "company": "الشركة (اختياري)",
+         "message": "ما الذي ترغب في بنائه أو إصلاحه؟", "hint": "ذكر الميزانية والموعد يساعدنا على الرد أسرع.",
+         "send": "إرسال الطلب", "thanks": "شكراً لك، وصلنا طلبك",
+         "next": "سيقرأه أحد أعضاء الفريق ويرد عليك بالبريد الإلكتروني.", "another": "إرسال طلب آخر",
+         "invalid": "يرجى مراجعة هذا الحقل.", "switch": "English", "demo": "موقع تجريبي. بالملاين ستوديو شركة خيالية ولا يتم إرسال أي بريد."}
+}[lang] %}
+{% block title %}{{ t.title }}{% endblock %}
+{% macro field(name, type="text", required=false, autocomplete="") %}
+<div class="field">
+  <label for="{{ name }}">{{ t[name] }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values[name] }}" autocomplete="{{ autocomplete }}"
+    {% if type != "text" %}dir="ltr"{% endif %} {% if required %}required{% endif %}
+    {% if name in (invalid or []) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% if name in (invalid or []) %}<p class="error" id="{{ name }}-error">{{ t.invalid }}</p>{% endif %}
+</div>
+{% endmacro %}
+{% block body %}
+<div class="public">
+  <header>
+    <strong class="brand">Palmline Studio</strong>
+    <a href="/?lang={{ 'en' if lang == 'ar' else 'ar' }}" lang="{{ 'en' if lang == 'ar' else 'ar' }}">{{ t.switch }}</a>
+  </header>
+  <main>
+  {% if sent %}
+    <h1>{{ t.thanks }}</h1>
+    <p>{{ t.next }}</p>
+    <p><a href="/?lang={{ lang }}">{{ t.another }}</a></p>
+  {% else %}
+    <h1>{{ t.title }}</h1>
+    <p>{{ t.intro }}</p>
+    <form method="post" action="/?lang={{ lang }}">
+      <div class="pair">{{ field("name", required=true, autocomplete="name") }}{{ field("email", "email", true, "email") }}</div>
+      <div class="pair">{{ field("phone", "tel", autocomplete="tel") }}{{ field("company", autocomplete="organization") }}</div>
+      <div class="field">
+        <label for="message">{{ t.message }}</label>
+        <textarea id="message" name="message" rows="6" required minlength="5" maxlength="4000" aria-describedby="hint"
+          {% if "message" in (invalid or []) %}aria-invalid="true"{% endif %}>{{ values.message }}</textarea>
+        <p class="hint" id="hint">{{ t.hint }}</p>
+      </div>
+      <button class="primary">{{ t.send }}</button>
+    </form>
+  {% endif %}
+  </main>
+  <footer>{{ t.demo }}</footer>
+</div>
+{% endblock %}

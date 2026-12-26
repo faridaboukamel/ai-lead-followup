@@ -1,0 +1,50 @@
+{% extends "review_base.html" %}
+{% set page = "queue" %}
+{% block title %}Leads{% endblock %}
+{% block head %}{% if counts.new %}<meta http-equiv="refresh" content="3;url=/review">{% endif %}{% endblock %}
+{% block main %}
+<div class="heading">
+  <h1>Leads</h1>
+  <div class="tools">
+    <form class="upload" method="post" action="/import" enctype="multipart/form-data">
+      <label for="file">CSV file</label>
+      <input id="file" type="file" name="file" accept=".csv" required>
+      <button>Import</button>
+    </form>
+    <a class="button" href="/export.csv">Export CSV</a>
+  </div>
+</div>
+{% if imported %}
+<div class="notice" role="status">
+  Imported {{ imported.added }} new, {{ imported.duplicates }} duplicate, {{ imported.errors | length }} invalid.
+  {% if imported.errors %}<ul>{% for line in imported.errors %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}
+{% if counts.new %}<p class="notice" role="status">{{ counts.new }} still being analysed. This page refreshes by itself.</p>{% endif %}
+<nav class="tabs" aria-label="Status">
+  {% for name, label in [("pending", "To review"), ("approved", "Approved"), ("rejected", "Rejected")] %}
+  <a href="/review?status={{ name }}" {% if name == status %}aria-current="page"{% endif %}>{{ label }} <b>{{ counts[name] }}</b></a>
+  {% endfor %}
+</nav>
+{% if leads %}
+<div class="scroll">
+<table>
+  <thead><tr><th>Score</th><th>Lead</th><th>Enquiry</th><th>Intent</th><th class="number">Budget (AED)</th><th>Urgency</th></tr></thead>
+  <tbody>
+  {% for lead in leads %}
+  <tr>
+    <td><span class="score {{ 'hot' if lead.score >= 70 else 'warm' if lead.score >= 40 else 'cold' }}">{{ lead.score }}</span></td>
+    <td><a href="/review/{{ lead.id }}"><bdi>{{ lead.name }}</bdi></a><small><bdi>{{ lead.company or "No company" }}</bdi></small></td>
+    <td class="summary">{% if lead.suspicious %}<span class="flag">Suspicious</span> {% endif %}<bdi>{{ lead.summary | truncate(110) }}</bdi></td>
+    <td>{{ lead.intent | replace("_", " ") | capitalize }}</td>
+    <td class="number">{{ "{:,}".format(lead.budget_aed) if lead.budget_aed is not none else "Not stated" }}</td>
+    <td>{{ lead.urgency | capitalize }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">Nothing here yet.{% if status == "pending" %} Import <code>data/sample_leads.csv</code> to try the desk with 30 made-up leads.{% endif %}</p>
+{% endif %}
+{% endblock %}

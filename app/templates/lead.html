@@ -1,0 +1,62 @@
+{% extends "review_base.html" %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block main %}
+<p><a href="/review">Back to leads</a></p>
+<div class="heading">
+  <h1><bdi>{{ lead.name }}</bdi></h1>
+  <span class="status {{ lead.status }}">{{ "To review" if lead.status == "pending" else lead.status | capitalize }}</span>
+</div>
+{% if lead.suspicious %}<p class="notice danger">This message tries to give instructions to an AI. It was not sent to the model, its score was reduced and the reply is a template.</p>{% endif %}
+<div class="columns">
+  <div>
+    <section>
+      <h2>Enquiry</h2>
+      <blockquote dir="auto">{{ lead.message }}</blockquote>
+      <dl>
+        <dt>Email</dt><dd>{{ lead.email }}</dd>
+        <dt>Phone</dt><dd>{{ "+" ~ lead.phone if lead.phone else "Not given" }}</dd>
+        <dt>Company</dt><dd><bdi>{{ lead.company or "Not given" }}</bdi></dd>
+      </dl>
+    </section>
+    <section>
+      <h2><label for="draft">Reply</label></h2>
+      {% if lead.status == "pending" %}
+      <form method="post">
+        <textarea id="draft" name="draft" rows="12" maxlength="5000" dir="auto" required>{{ lead.draft }}</textarea>
+        <div class="actions">
+          <button class="primary" name="action" value="approve">Approve and send</button>
+          <button name="action" value="save">Save draft</button>
+          <button class="reject" name="action" value="reject">Reject</button>
+        </div>
+        <p class="hint">Sending is mocked: an approved reply goes to the outbox page only.</p>
+      </form>
+      {% else %}
+      <blockquote id="draft" dir="auto">{{ lead.draft }}</blockquote>
+      {% endif %}
+    </section>
+  </div>
+  <aside>
+    <section>
+      <h2>Score</h2>
+      <p class="total">{{ lead.score }}<small> of 100</small></p>
+      <ul class="reasons">
+        {% for item in reasons %}
+        <li>
+          <span>{{ item.reason }}</span><b>{{ item.points }}{% if item.max %}<small>/{{ item.max }}</small>{% endif %}</b>
+          {% if item.max %}<meter min="0" max="{{ item.max }}" value="{{ item.points }}" aria-hidden="true"></meter>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="hint">Read by {{ lead.analysed_by }}. Points are fixed rules, not chosen by the model.</p>
+    </section>
+    <section>
+      <h2>History</h2>
+      <ol class="history">
+        {% for event in events %}
+        <li><b>{{ event.action | capitalize }}</b> <bdi>{{ event.detail }}</bdi><time>{{ event.at[:16] | replace("T", " ") }} UTC</time></li>
+        {% endfor %}
+      </ol>
+    </section>
+  </aside>
+</div>
+{% endblock %}

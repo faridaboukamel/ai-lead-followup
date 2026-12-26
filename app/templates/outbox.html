@@ -1,0 +1,15 @@
+{% extends "review_base.html" %}
+{% set page = "outbox" %}
+{% block title %}Outbox{% endblock %}
+{% block main %}
+<h1>Outbox</h1>
+<p>Replies a reviewer approved. This is a mock: nothing here has been emailed.</p>
+{% for message in messages %}
+<article class="mail">
+  <p><b>To <bdi>{{ message.name }}</bdi></b> &lt;{{ message.recipient }}&gt; <time>{{ message.at[:16] | replace("T", " ") }} UTC</time></p>
+  <blockquote dir="auto">{{ message.body }}</blockquote>
+</article>
+{% else %}
+<p class="empty">No approved replies yet.</p>
+{% endfor %}
+{% endblock %}
