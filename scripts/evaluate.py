@@ -1,7 +1,7 @@
 """Compare the app's reading of the sample leads with hand-written labels.
 
 Run: python -m scripts.evaluate
-Uses the model when ANTHROPIC_API_KEY is set (30 paid API calls), else the rules.
+Uses the model when ANTHROPIC_API_KEY is set (one paid call per lead), else the rules.
 """
 
 import csv
